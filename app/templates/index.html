@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestor de Tareas</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <h1>Gestor de Tareas</h1>
+      <p class="subtitle">Organiza tus pendientes diarios de forma sencilla</p>
+    </header>
+
+    <section class="stats" aria-label="Resumen de tareas">
+      <div class="stat-card">
+        <span class="stat-value">{{ summary.total }}</span>
+        <span class="stat-label">Total</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-value pending">{{ summary.pending }}</span>
+        <span class="stat-label">Pendientes</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-value completed">{{ summary.completed }}</span>
+        <span class="stat-label">Completadas</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <form class="task-form" action="{{ url_for('add_task') }}" method="post">
+        <input
+          type="text"
+          name="title"
+          placeholder="Escribe una nueva tarea..."
+          aria-label="Nombre de la tarea"
+          autocomplete="off"
+        />
+        <button type="submit" class="btn-primary">Agregar</button>
+      </form>
+
+      {% if error %}
+      <div class="alert" role="alert">{{ error }}</div>
+      {% endif %}
+
+      {% if tasks %}
+      <ul class="task-list">
+        {% for task in tasks %}
+        <li class="task-item {% if task.completed %}is-completed{% endif %}">
+          <form action="{{ url_for('toggle_task', task_id=task.id) }}" method="post" class="inline-form">
+            <button
+              type="submit"
+              class="btn-toggle"
+              title="{% if task.completed %}Marcar como pendiente{% else %}Marcar como completada{% endif %}"
+            >
+              {% if task.completed %}✓{% else %}○{% endif %}
+            </button>
+          </form>
+
+          <span class="task-title">{{ task.title }}</span>
+
+          <span class="badge {% if task.completed %}badge-done{% else %}badge-pending{% endif %}">
+            {% if task.completed %}Completada{% else %}Pendiente{% endif %}
+          </span>
+
+          <form action="{{ url_for('delete_task', task_id=task.id) }}" method="post" class="inline-form">
+            <button type="submit" class="btn-delete" title="Eliminar tarea">Eliminar</button>
+          </form>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="empty-state">No hay tareas registradas todavía. ¡Agrega la primera arriba!</p>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>
